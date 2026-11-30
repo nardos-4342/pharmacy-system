@@ -196,3 +196,10 @@ def getlowstock():
     rows = cursor.fetchall()
     conn.close()
     return rows
+def logactivity(cursor, userid, action, details):
+    createdat = datetime.now().isoformat(sep=" ", timespec="seconds")
+    cursor.execute(
+        "INSERT INTO history (userid, action, details, createdat) "
+        "VALUES (?, ?, ?, ?)",
+        (userid, action, details, createdat)
+    )
