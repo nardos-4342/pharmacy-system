@@ -22,8 +22,8 @@ def addproduct(name, unit, buyingprice, sellingprice, reorder,familyid, batchnum
     try:
         cursor=conn.cursor()
         cursor.execute(
-            "INSERT INTO products (name, unit, buyingprice, sellingprice, reorder) VALUES (?, ?, ?, ?, ?)",
-            (name, unit, buyingprice, sellingprice, reorder, familyid)
+            "INSERT INTO products (name, unit, buyingprice, sellingprice, familyid, reorder) VALUES (?, ?, ?, ?, ?)",
+            (name, unit, buyingprice, sellingprice, familyid, reorder)
         )
         productid=cursor.lastrowid
         cursor.execute(
@@ -130,7 +130,7 @@ def addstock(productid, batchnumber, expirationdate, quantity):
             raise ValueError("No such product.")
         cursor.execute("SELECT id FROM batches WHERE productid=? AND batchnumber=?",
                        (productid, batchnumber))
-        if cursor.fetchone is not None:
+        if cursor.fetchone() is not None:
             raise ValueError("The batch number already exists.")
         cursor.execute("INSERT INTO batches(productid, batchnumber, expirationdate, quantity) "
                        "VALUES(?, ?, ?, ?)", (productid, batchnumber, expirationdate, quantity))
@@ -163,7 +163,7 @@ def sell(batchid, quantity, userid):
         cursor.execute("INSERT INTO sales(userid, saledate, total)"
                        "VALUES (?, ?, ?)", (userid, saledate, total))
         saleid=cursor.lastrowid
-        cursor.execute("INSERT INTO solditems(saleid, batchid, quantity, sellingprice) " 
+        cursor.execute("INSERT INTO solditems(saleid, batchid, quantity, unitprice) " 
                        "Values (?, ?, ?,?)", (saleid, batchid, quantity, sellingprice))
         cursor.execute(
             "UPDATE batches SET quantity = quantity - ? WHERE id = ? AND quantity >= ?",
